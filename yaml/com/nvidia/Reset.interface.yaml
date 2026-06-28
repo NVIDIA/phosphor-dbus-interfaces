@@ -3,6 +3,23 @@ description: >
     Implement alongside xyz.openbmc_project.Control.ResetAsync to expose
     the reset variant each D-Bus reset control object represents.
 
+methods:
+    - name: QuerySupport
+      description: >
+        Query whether the device currently supports the reset variant
+        this object represents (ResetType). The implementation issues the NSM
+        Get Supported Device Resets command on demand and inspects the
+        Supported Targets bitmask for this variant's target.
+      returns:
+          - name: Status
+            type: object_path
+            description: >
+              Object path exposing com.nvidia.Async.Status and
+              com.nvidia.Async.Value (boolean) for this query.
+      errors:
+          - xyz.openbmc_project.Common.Error.InternalFailure
+          - xyz.openbmc_project.Common.Error.Unavailable
+
 properties:
     - name: ResetType
       type: enum[self.NvidiaResetTypes]
@@ -28,7 +45,7 @@ enumerations:
             driver-ready conditions are met.
         - name: ComputeGracefulReset
           description: >
-            Hard reset of the compute subsystem (CPU/GPU) only.
+            Graceful reset of the compute subsystem (CPU/GPU) only.
             The network subsystem remains active throughout the operation.
         - name: ComputeGracefulShutDown
           description: >
@@ -51,3 +68,11 @@ enumerations:
             clearing the user nvconfig (TLVs) in the NV_DATA flash partition.
             Availability is advertised per-device via the Get Supported Device
             Resets command.
+        - name: LiveFwPatchReset
+          description: >
+            Activates a pending, in-service live firmware patch (LFWP). This is
+            the lowest-impact reset target: it does not reset compute domains,
+            network links/PHY, fabric links, or optical modules, so the data
+            path is not disrupted. Availability is advertised per-device via 
+            the Get Supported Device Resets command. Can be supported only when
+            a firmware image is staged.
