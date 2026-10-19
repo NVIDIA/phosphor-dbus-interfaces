@@ -1,0 +1,180 @@
+description: >
+    Implement to provide the identity of the transceiver module or cable of a
+    port cage, as reported by the device that owns the port. The producer
+    publishes it on the transceiver object, a child of the port object, next to
+    Inventory.Decorator.Asset (SerialNumber, Manufacturer, PartNumber) and
+    Inventory.Decorator.Revision (hardware revision). The transceiver object
+    always implements Inventory.Item and State.Decorator.Availability and
+    carries the association to its port.
+
+    The three identity interfaces are absent when the producer cannot report an
+    identity for the port, or has not determined yet whether it can. When they
+    are present, Available tells how to read them: true with the identity of
+    the module or cable in the cage; false with the not-available values
+    (FormFactor Unknown, ManagementInterface Unknown, MediaType Unknown,
+    DateCode "") when no identity is held, for example with an empty cage; and
+    false with the last identity read when the producer cannot refresh it at
+    the moment.
+
+    Whether a module is seated in the cage is reported separately. Present of
+    Inventory.Item on the transceiver object is true while an identity is held;
+    it is not the presence state of the cage.
+
+properties:
+    - name: FormFactor
+      type: enum[self.FormFactor]
+      default: Unknown
+      flags:
+          - readonly
+      description: >
+          Form factor of the module or cable. Unknown when no identity is held
+          or when the producer cannot name the form factor with a member of the
+          enumeration.
+    - name: ManagementInterface
+      type: enum[self.ManagementInterfaceType]
+      default: Unknown
+      flags:
+          - readonly
+      description: >
+          Management interface of the module: CMIS when it is managed through
+          the OIF Common Management Interface Specification, SFF when through
+          the SFF-8636 or SFF-8472 memory map. Unknown when no identity is held
+          or when the producer cannot tell.
+    - name: DateCode
+      type: string
+      default: ""
+      flags:
+          - readonly
+      description: >
+          Vendor date code of the module as held in the Date Code field that
+          SFF-8472, SFF-8636 and CMIS define alike: up to 8 ASCII characters,
+          YYMMDD followed by an optional two-character lot code, published with
+          trailing padding removed and never re-formatted (an ISO 8601 date
+          belongs in Inventory.Decorator.Asset.BuildDate). Empty when no
+          identity is held, the string convention of
+          yaml/xyz/openbmc_project/Inventory/README.md, or when the field holds
+          only padding.
+    - name: MediaType
+      type: enum[self.MediaType]
+      default: Unknown
+      flags:
+          - readonly
+      description: >
+          Media class of the module or cable, following the CMIS Module Media
+          Type classes (optical fiber, passive copper, active cable, twisted
+          pair) extended with the co-packaged optics, optical engine and
+          external laser source classes. Unknown when no identity is held or
+          when the producer cannot name the class with a member of the
+          enumeration.
+
+enumerations:
+    - name: FormFactor
+      description: >
+          Form factors of pluggable modules, cables and fixed interconnects,
+          named after the SFF-8024 form factor where the standard defines one.
+          Members are added as producers need them.
+      values:
+          - name: Unknown
+            description: >
+                Form factor not available or not named by this enumeration.
+          - name: QSFP28
+            description: >
+                QSFP28 module.
+          - name: QSFPPlus
+            description: >
+                QSFP+ module.
+          - name: SFP28OrSFPPlus
+            description: >
+                SFP28 or SFP+ module, for a source that reports the two as one
+                class.
+          - name: QSA
+            description: >
+                QSFP to SFP adapter.
+          - name: Backplane
+            description: >
+                Backplane interconnect.
+          - name: SFPDD
+            description: >
+                SFP-DD module.
+          - name: QSFPDD
+            description: >
+                QSFP-DD module.
+          - name: QSFPCMIS
+            description: >
+                QSFP module managed through CMIS.
+          - name: OSFP
+            description: >
+                OSFP module.
+          - name: ChipToChip
+            description: >
+                Chip-to-chip interconnect.
+          - name: DSFP
+            description: >
+                DSFP module.
+          - name: QSFPSplitCable
+            description: >
+                QSFP split (breakout) cable.
+          - name: CoPackagedOptics
+            description: >
+                Co-packaged optics.
+          - name: OpticalEngine
+            description: >
+                Optical engine.
+          - name: ExternalLaserSource
+            description: >
+                External laser source.
+    - name: ManagementInterfaceType
+      description: >
+          Management interface class of the module.
+      values:
+          - name: Unknown
+            description: >
+                Management interface not available or not known to the producer.
+          - name: CMIS
+            description: >
+                OIF Common Management Interface Specification.
+          - name: SFF
+            description: >
+                SFF-8636 or SFF-8472 memory map.
+    - name: MediaType
+      description: >
+          Media classes of modules and cables, following the CMIS Module Media
+          Type classes and extended with the co-packaged optical connectivity
+          classes.
+      values:
+          - name: Unknown
+            description: >
+                Media class not available, not classified by the device or not
+                named by this enumeration.
+          - name: ActiveCable
+            description: >
+                Active copper or active optical cable whose medium is not
+                reported.
+          - name: Optical
+            description: >
+                Transceiver module with an optical fiber medium.
+          - name: PassiveCopper
+            description: >
+                Passive copper cable.
+          - name: TwistedPair
+            description: >
+                Twisted-pair copper (BASE-T).
+          - name: CoPackagedOptics
+            description: >
+                Co-packaged optics integrated in the device package.
+          - name: OpticalEngine
+            description: >
+                Optical engine of a co-packaged optics system.
+          - name: ExternalLaserSource
+            description: >
+                External laser source of a co-packaged optics system.
+
+associations:
+    - name: hosted_by
+      description: >
+          The port whose cage the transceiver object belongs to. The object
+          carries the association from its creation, whether or not a module is
+          seated.
+      reverse_name: hosting
+      required_endpoint_interfaces:
+          - xyz.openbmc_project.Inventory.Item.Port

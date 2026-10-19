@@ -1,7 +1,7 @@
 description: >
     xyz.openbmc_project.Inventory.Item.Port is implemented on objects that
-    represents a port of a device. There are additional properties which can
-    be implemented by the objects to describe port of a switch, controller,
+    represents a port of a device. There are additional properties which can be
+    implemented by the objects to describe port of a switch, controller,
     chassis, or any other device that could be connected to another entity.
 
 properties:
@@ -11,3 +11,15 @@ properties:
           The port number.
       flags:
           - readonly
+
+associations:
+    - name: hosting
+      description: >
+          The transceiver object of the port's cage. The endpoint exists
+          whether or not a module is seated; it always implements
+          Inventory.Item, and Inventory.Item.Transceiver only while the producer
+          reports a module identity for the port.
+      reverse_name: hosted_by
+      required_endpoint_interfaces:
+          - xyz.openbmc_project.Inventory.Item.Transceiver
+          - xyz.openbmc_project.Inventory.Item
