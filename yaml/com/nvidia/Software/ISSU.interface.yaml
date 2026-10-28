@@ -1,0 +1,15 @@
+description: >
+    In-service software update capability of a firmware component,
+    implemented on the firmware inventory object of the component,
+    /xyz/openbmc_project/software/<ComponentName>.
+
+properties:
+    - name: Supported
+      type: boolean
+      flags:
+          - readonly
+      description: >
+          True when the firmware of the component can be updated in service,
+          without a reset of the device; false otherwise. The value follows
+          the capability the device reports and PropertiesChanged is emitted
+          when it changes.

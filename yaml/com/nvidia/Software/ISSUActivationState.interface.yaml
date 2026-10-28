@@ -1,0 +1,44 @@
+description: >
+    Activation state of an in-service software update of a device.
+    Implemented on the inventory object of the root of trust of the device.
+    That object carries xyz.openbmc_project.Common.UUID with the MCTP UUID
+    of the device and is associated with the chassis inventory object of the
+    device it covers (parent_chassis / all_chassis). The interface is added
+    when the device is first discovered and stays while the inventory object
+    exists: an activation in progress is kept when the endpoint of the device
+    goes away, since the device may be unreachable while it activates.
+
+properties:
+    - name: ActivationInProgress
+      type: boolean
+      default: false
+      flags:
+          - readonly
+      description: >
+          True from the time the device announces an in-service activation
+          until it announces the end of it, or until the hosting service ends
+          the activation window itself. While true the device may not answer
+          requests, and a firmware update of the device is not accepted. False
+          means the device is reachable again and its firmware state can be
+          read; it does not mean the activation succeeded, which is read from
+          the firmware version and the firmware slot state.
+    - name: MaxActivationTimeSeconds
+      type: uint32
+      default: 0
+      flags:
+          - readonly
+      description: >
+          Longest time, in seconds, the in-service activation can take,
+          counted from ActivationStartTime: the upper limit the hosting
+          service puts on the activation window. Meaningful only while
+          ActivationInProgress is true; 0 otherwise.
+    - name: ActivationStartTime
+      type: uint64
+      default: 0
+      flags:
+          - readonly
+      description: >
+          Time the in-service activation started, in microseconds since the
+          Epoch. ActivationStartTime plus MaxActivationTimeSeconds is the
+          latest time the activation ends. Meaningful only while
+          ActivationInProgress is true; 0 otherwise.

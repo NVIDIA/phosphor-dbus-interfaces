@@ -42,4 +42,8 @@ enumerations:
       - name: ImageCopyFailed
         description: >
           The image copy operation failed.
+      - name: FailedISSU
+        description: >
+          An in-service update of the firmware failed. This is a transient
+          state, cleared by a reset or a subsequent update attempt.
 

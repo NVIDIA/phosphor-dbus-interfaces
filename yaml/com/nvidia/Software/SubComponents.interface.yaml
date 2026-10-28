@@ -1,0 +1,30 @@
+description: >
+    In-service software update subcomponent inventory of one firmware
+    component, as reported by the device. Implemented on the firmware
+    inventory object of the component,
+    /xyz/openbmc_project/software/<ComponentName>. The interface is present
+    only while a complete, validated inventory is held; its absence means
+    no subcomponent data is available.
+
+properties:
+    - name: SubComponents
+      type: array[struct[string,byte,boolean,byte,string]]
+      flags:
+          - readonly
+      description: >
+          One entry per subcomponent group in the order the device reports
+          them. Elements: subcomponent identifier as "0x" followed by four
+          upper-case hexadecimal digits; subcomponent identifier index, which
+          tells apart the instances of one identifier; whether the
+          subcomponent can be updated in service; compatibility version; digest
+          of the subcomponent binary as lower-case hexadecimal, algorithm not
+          reported. The compatibility version is the value the device assigns
+          to decide whether the subcomponent can be replaced in service: a
+          subcomponent that can be updated in service is replaced without a
+          reset only when the new firmware carries the same compatibility
+          version as the running one, and a different value means the update
+          needs a reset. The value is compared for equality only and has no
+          order. An identifier may appear more than once when
+          the device reports several instances of it; the pair of identifier
+          and index is unique. PropertiesChanged is emitted when a re-query
+          replaces the inventory.
