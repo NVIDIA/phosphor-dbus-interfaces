@@ -1,0 +1,36 @@
+description: >
+  Per control plane: whether it has applied the control-plane marking, and its
+  class counters.
+properties:
+  - name: QosApplicationState
+    type: enum[self.ApplicationStates]
+    default: Applied
+    flags:
+      - readonly
+  - name: ClassCountersAvailable
+    type: boolean
+    default: false
+    flags:
+      - readonly
+  - name: HighClassTransmittedFrames
+    type: uint64
+    flags:
+      - readonly
+  - name: HighClassDiscardedFrames
+    type: uint64
+    flags:
+      - readonly
+  - name: LowClassTransmittedFrames
+    type: uint64
+    flags:
+      - readonly
+  - name: LowClassDiscardedFrames
+    type: uint64
+    flags:
+      - readonly
+enumerations:
+  - name: ApplicationStates
+    values:
+      - name: Applied
+      - name: Pending
+      - name: Failed

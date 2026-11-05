@@ -1,0 +1,10 @@
+description: >
+  The planes carried on a link that carries several, each on its own VLAN.
+properties:
+  - name: CarriedNetworks
+    type: array[struct[object_path, uint16, boolean]]
+    flags:
+      - readonly
+    description: >
+      Per plane: the fabric object, the expected VLAN identifier, and whether
+      the plane is tagged.

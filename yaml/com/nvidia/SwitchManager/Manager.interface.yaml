@@ -1,0 +1,36 @@
+description: >
+  switch-manager service-level state and operations.
+properties:
+  - name: ProfileState
+    type: enum[self.ProfileStates]
+    default: Loading
+    flags:
+      - readonly
+  - name: ProfileErrors
+    type: array[string]
+    flags:
+      - readonly
+    description: >
+      Validation rule violations, one entry each, for example "V17: port label
+      SW0-P01 used 2 times".
+methods:
+  - name: CollectDebugData
+    description: >
+      Write the switch part of the Tech Dump into the given directory. Used by
+      the BMC dump service for Redfish CollectDiagnosticData.
+    parameters:
+      - name: Directory
+        type: string
+    returns:
+      - name: Files
+        type: array[string]
+    errors:
+      - xyz.openbmc_project.Common.Error.InvalidArgument
+      - com.nvidia.SwitchManager.Error.ApplyTimeout
+enumerations:
+  - name: ProfileStates
+    values:
+      - name: Loading
+      - name: Valid
+      - name: PartiallyValid
+      - name: Invalid

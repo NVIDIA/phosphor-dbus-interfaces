@@ -1,0 +1,13 @@
+- name: ChangeInProgress
+  description: >
+    Another change affecting the same planes is in progress.
+- name: DeviceNotInService
+  description: >
+    A device the change needs is not in service.
+- name: ApplyFailed
+  description: >
+    A device rejected the change or verification failed. Devices already changed
+    were restored.
+- name: ApplyTimeout
+  description: >
+    The change did not complete within the deadline. It is being rolled back.

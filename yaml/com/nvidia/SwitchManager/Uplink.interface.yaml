@@ -1,0 +1,23 @@
+description: >
+  A logical uplink: a static link aggregation that hands one or more planes to
+  the customer network.
+properties:
+  - name: UplinkAggregationType
+    type: enum[self.AggregationTypes]
+    default: Static
+    flags:
+      - readonly
+  - name: UplinkMemberCount
+    type: uint32
+    flags:
+      - readonly
+  - name: UplinkActiveMembers
+    type: uint32
+    flags:
+      - readonly
+    description: >
+      Members currently in the aggregate (link up and selected by the device).
+enumerations:
+  - name: AggregationTypes
+    values:
+      - name: Static

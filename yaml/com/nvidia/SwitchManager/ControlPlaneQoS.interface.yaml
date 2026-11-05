@@ -1,0 +1,41 @@
+description: >
+  The NVLink control-plane DSCP marking: one customer-writable value applied to
+  all control planes.
+properties:
+  - name: DefaultMarking
+    type: byte
+    flags:
+      - readonly
+  - name: ConfiguredMarking
+    type: byte
+    flags:
+      - readonly
+    description: >
+      The customer's value, or DefaultMarking if none is set. Changed only
+      through SetMarking or ApplySettings, and only after the value is verified
+      on every control plane.
+  - name: EffectiveMarking
+    type: byte
+    flags:
+      - readonly
+    description: >
+      The value every control plane has applied and verified.
+  - name: AppliesToFabrics
+    type: array[object_path]
+    flags:
+      - readonly
+methods:
+  - name: SetMarking
+    description: >
+      Apply a new marking to every control plane, or to none. Returns when the
+      value is verified on every affected device, or with an error. Takes up to
+      the apply deadline (10 s).
+    parameters:
+      - name: Marking
+        type: byte
+    errors:
+      - xyz.openbmc_project.Common.Error.InvalidArgument
+      - com.nvidia.SwitchManager.Error.ChangeInProgress
+      - com.nvidia.SwitchManager.Error.DeviceNotInService
+      - com.nvidia.SwitchManager.Error.ApplyFailed
+      - com.nvidia.SwitchManager.Error.ApplyTimeout

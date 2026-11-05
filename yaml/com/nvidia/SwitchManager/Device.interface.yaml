@@ -1,0 +1,156 @@
+description: >
+  A managed switch device: one switch ASIC with its embedded CPU, managed by
+  switch-manager through its management interface.
+properties:
+  - name: LifecycleState
+    type: enum[self.LifecycleStates]
+    default: Unknown
+    flags:
+      - readonly
+    description: >
+      The state of the device in switch-manager's device lifecycle.
+  - name: SwitchAdapter
+    type: string
+    flags:
+      - readonly
+    description: >
+      The adapter managing the device, for example Realtek.
+  - name: ManagementLink
+    type: string
+    flags:
+      - readonly
+    description: >
+      A description of the management link, for example "PPP on swmgmt1 (link
+      sw1), UART through RMNA_MCU_0".
+  - name: RunningFirmwareVersion
+    type: string
+    flags:
+      - readonly
+    description: >
+      The firmware version the device reports.
+  - name: Gaps
+    type: array[string]
+    flags:
+      - readonly
+    description: >
+      Functions switch-manager needs that the device does not provide, one entry
+      per function.
+  - name: BaseConfigFile
+    type: string
+    flags:
+      - readonly
+    description: >
+      The base configuration file pushed to the device, with its SHA-256, for
+      example "/usr/share/switch-manager/config/vru-rmna-bmc/SwitchModule_0.json
+      sha256:<hex digest>"; empty if none is available.
+  - name: ConfigApplyState
+    type: enum[self.ApplyStates]
+    default: Unknown
+    flags:
+      - readonly
+    description: >
+      Outcome of the last push of the full configuration to the device.
+  - name: ConfigApplyError
+    type: string
+    flags:
+      - readonly
+    description: >
+      When ConfigApplyState is Failed: the reason, with the first failing line
+      or readback mismatch.
+  - name: LastPushTime
+    type: uint64
+    flags:
+      - readonly
+    description: >
+      Time of the last completed push, in microseconds since the epoch; 0 if
+      none.
+  - name: PushedConfigDigest
+    type: string
+    flags:
+      - readonly
+    description: >
+      SHA-256 of the command body of the last configuration applied and
+      verified.
+  - name: StartupConfigSaved
+    type: boolean
+    default: false
+    flags:
+      - readonly
+    description: >
+      The last verified configuration is also saved as the device's startup
+      configuration.
+  - name: LastResetCause
+    type: string
+    flags:
+      - readonly
+    description: >
+      The reset cause the device reported at its last boot.
+  - name: FirmwareState
+    type: enum[self.FirmwareStates]
+    default: Normal
+    flags:
+      - readonly
+    description: >
+      Firmware update and recovery state of the device.
+  - name: FallbackCause
+    type: enum[self.FallbackCauses]
+    default: None
+    flags:
+      - readonly
+    description: >
+      Why the root of trust booted the other image, while FirmwareState is
+      RunningFallback.
+enumerations:
+  - name: LifecycleStates
+    description: >
+      Device lifecycle states.
+    values:
+      - name: HeldInReset
+      - name: Booting
+      - name: Connecting
+      - name: Identified
+      - name: Configuring
+      - name: InService
+      - name: Degraded
+      - name: Unreachable
+      - name: Recovering
+      - name: Updating
+      - name: NotManaged
+      - name: Unknown
+  - name: ApplyStates
+    description: >
+      Configuration application states.
+    values:
+      - name: Unknown
+      - name: Pending
+        description: >
+          A push is queued or running, or the device is not in service.
+      - name: Applied
+        description: >
+          The configuration was applied and its overlay values verified by
+          readback.
+      - name: Failed
+  - name: FirmwareStates
+    description: >
+      Firmware states.
+    values:
+      - name: Normal
+      - name: Updating
+      - name: Validating
+        description: >
+          A new image is running and being validated before it is reported good.
+      - name: RunningFallback
+        description: >
+          The root of trust booted the other image; FallbackCause says why.
+      - name: NoValidImage
+        description: >
+          No image authenticates; the device is held in reset.
+  - name: FallbackCauses
+    description: >
+      Reasons for a fallback.
+    values:
+      - name: None
+      - name: AuthenticationFailed
+      - name: BootTimeout
+      - name: ValidationFailed
+      - name: RepeatedFailures
