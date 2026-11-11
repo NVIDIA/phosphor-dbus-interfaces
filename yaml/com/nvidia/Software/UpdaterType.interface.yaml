@@ -1,0 +1,25 @@
+description: >
+    The kind of firmware update a non-PLDM update target performs. Implemented
+    on update targets under /xyz/openbmc_project/software/other.
+
+properties:
+    - name: Type
+      type: enum[self.Types]
+      default: Standard
+      description: >
+          The kind of firmware update performed on this target.
+      flags:
+          - readonly
+
+enumerations:
+    - name: Types
+      description: >
+          The possible kinds of firmware update target.
+      values:
+          - name: Standard
+            description: >
+                A regular update. The new image may need an activation step.
+          - name: Recovery
+            description: >
+                Recovers a device held in recovery mode. The recovery flow
+                resets or boots the device, so no activation step is pending.
