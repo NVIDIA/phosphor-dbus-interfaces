@@ -31,11 +31,7 @@ properties:
       type: enum[self.DriverStateType]
       default: Unknown
       description: >
-          The currently-known driver-loaded state of the GPU. The
-          consumer publishing this property is responsible for keeping
-          it fresh; stale values must be replaced with `Unknown` once
-          the last-known reading falls outside the publisher's freshness
-          window.
+          The currently-known driver-loaded state of the GPU.
 
 enumerations:
     - name: DriverStateType

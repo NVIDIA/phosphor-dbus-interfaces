@@ -27,10 +27,7 @@ properties:
       type: enum[self.PStateType]
       default: Unknown
       description: >
-          The GPU's current performance state. The consumer publishing
-          this property is responsible for keeping it fresh; stale values
-          must be replaced with `Unknown` once the last-known reading
-          falls outside the publisher's freshness window.
+          The GPU's current performance state.
 
 enumerations:
     - name: PStateType
@@ -47,10 +44,20 @@ enumerations:
               unable to decode or is outside the defined range.
         - name: NotApplicable
           description: >
-              A P-state is semantically unavailable on this GPU in its
-              current state (for example because the driver is confirmed
-              not loaded). Distinguished from `Unknown` so that consumers
-              can tell "value missing" from "value does not apply".
+              A convenience hint, published when the P-state is
+              semantically unavailable on this GPU in its current state
+              (typically because the driver is confirmed not loaded).
+              Distinguished from `Unknown` so that consumers reading
+              `PState` alone can tell "value missing" from "value does
+              not apply", however `com.nvidia.Gpu.DriverState` is the
+              authoritative signal for whether a P-state is applicable;
+              consumers that require strict gating should read
+              `DriverState` on the same object path.  Publishers must
+              ensure `PState == NotApplicable` whenever `DriverState ==
+              NotLoaded`; transient inconsistency during concurrent
+              updates of the two properties is bounded to one poll
+              interval and is benign for consumers that gate on
+              `DriverState`.
         - name: P0
           description: Performance state P0.
         - name: P1
