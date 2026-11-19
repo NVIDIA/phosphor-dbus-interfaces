@@ -15,17 +15,16 @@ description: >
     exposed here.
 
     Consumers:
-      - bmcweb, which projects `DriverState` into the OEM-namespaced
-        `Oem.Nvidia.DriverLoaded` boolean field of the Redfish
-        `ProcessorMetrics` resource for the corresponding Processor,
-        mapping `Loaded` to `true`, `NotLoaded` to `false`, and
-        `Unknown` to JSON `null`.
+      - bmcweb, which projects `DriverState` onto `Status.State` of the
+        Redfish `SoftwareInventory` resource for the GPU driver, mapping
+        `Loaded` to `Enabled`, `NotLoaded` to `Disabled`, and `Unknown`
+        to `UnavailableOffline`.
       - Any component that must gate "driver-dependent" telemetry
         (such as `PState`) on whether the driver is actually loaded.
 
-    `Unknown` is projected as JSON `null` on Redfish and must be published
-    whenever the current driver-loaded state cannot be confirmed (for
-    example collection failure, GPU offline, not yet polled).
+    `Unknown` must be published whenever the current driver-loaded state
+    cannot be confirmed (for example collection failure, GPU offline, not
+    yet polled).
 properties:
     - name: DriverState
       type: enum[self.DriverStateType]

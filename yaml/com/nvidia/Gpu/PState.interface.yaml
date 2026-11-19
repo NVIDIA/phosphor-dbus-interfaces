@@ -10,18 +10,21 @@ description: >
     Qualifier: this interface is OEM-only and must not be assumed to be
     present on non-NVIDIA GPU inventory objects.
 
+    Whether a P-state applies is determined by `com.nvidia.Gpu.DriverState`
+    on the same object path, not by this interface: when `DriverState` is
+    not `Loaded`, consumers must treat the GPU as having no current P-state
+    regardless of the value of `PState`. Absence of this interface means
+    the GPU does not support P-state telemetry.
+
     Consumers:
       - bmcweb, which projects `PState` into the OEM-namespaced
         `Oem.Nvidia.PState` field of the Redfish `ProcessorMetrics`
-        resource for the corresponding Processor.
+        resource for the corresponding Processor. The field is JSON
+        `null` when `PState` is `Unknown` or `DriverState` is not
+        `Loaded`, and is omitted when this interface is not present.
       - Local telemetry forwarders (for example the shared-memory
         Redfish-metric exporter) that mirror this property into other
         transports.
-
-    `Unknown` and `NotApplicable` are both projected as JSON `null` on
-    Redfish. The distinction is kept internal so that consumers can
-    attribute a `null` to either "value is not yet known" or "value is
-    semantically unavailable because the driver is not loaded".
 properties:
     - name: PState
       type: enum[self.PStateType]
@@ -40,24 +43,9 @@ enumerations:
           description: >
               The current P-state is not known. This is used for
               collection failures, a GPU that is offline, a GPU that has
-              not yet been polled, and any encoding the publisher is
-              unable to decode or is outside the defined range.
-        - name: NotApplicable
-          description: >
-              A convenience hint, published when the P-state is
-              semantically unavailable on this GPU in its current state
-              (typically because the driver is confirmed not loaded).
-              Distinguished from `Unknown` so that consumers reading
-              `PState` alone can tell "value missing" from "value does
-              not apply", however `com.nvidia.Gpu.DriverState` is the
-              authoritative signal for whether a P-state is applicable;
-              consumers that require strict gating should read
-              `DriverState` on the same object path.  Publishers must
-              ensure `PState == NotApplicable` whenever `DriverState ==
-              NotLoaded`; transient inconsistency during concurrent
-              updates of the two properties is bounded to one poll
-              interval and is benign for consumers that gate on
-              `DriverState`.
+              not yet been polled, a GPU whose driver is not loaded, and
+              any encoding the publisher is unable to decode or is
+              outside the defined range.
         - name: P0
           description: Performance state P0.
         - name: P1
