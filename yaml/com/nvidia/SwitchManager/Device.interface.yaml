@@ -105,16 +105,12 @@ enumerations:
     description: >
       Device lifecycle states.
     values:
-      - name: HeldInReset
-      - name: Booting
       - name: Connecting
       - name: Identified
       - name: Configuring
       - name: InService
       - name: Degraded
       - name: Unreachable
-      - name: Recovering
-      - name: Updating
       - name: NotManaged
       - name: Unknown
   - name: ApplyStates
