@@ -1,0 +1,45 @@
+description: >
+  The VLAN membership of a bridge port: a switch port, or a link aggregation
+  that the switch bridges as one port. It is published on the port's own
+  inventory object, so that a reader of the port finds its VLANs there. The
+  values are what the switch runs, read back from the switch, not the
+  intended configuration.
+properties:
+  - name: Mode
+    type: enum[self.Modes]
+    default: None
+    flags:
+      - readonly
+    description: >
+      How the port carries VLANs.
+  - name: Pvid
+    type: uint16
+    default: 0
+    flags:
+      - readonly
+    description: >
+      The port VLAN: the VLAN of untagged frames. On an access port its one
+      VLAN; on a trunk port its native VLAN. 0 when there is none.
+  - name: TaggedVlans
+    type: array[uint16]
+    flags:
+      - readonly
+    description: >
+      The VLANs a trunk port carries tagged, in ascending order. Empty on an
+      access port.
+enumerations:
+  - name: Modes
+    description: >
+      VLAN modes of a bridge port.
+    values:
+      - name: None
+        description: >
+          No VLAN mode of its own: not read from the switch yet, or a member
+          of a link aggregation, which takes the aggregation's VLANs.
+      - name: Access
+        description: >
+          Untagged frames of one VLAN, Pvid.
+      - name: Trunk
+        description: >
+          Tagged frames of the VLANs in TaggedVlans, and untagged frames of
+          Pvid when it is set.

@@ -1,4 +1,5 @@
 # Generated file; do not modify.
+subdir('Bridge')
 subdir('Client')
 subdir('DHCPConfiguration')
 subdir('EthernetInterface')
