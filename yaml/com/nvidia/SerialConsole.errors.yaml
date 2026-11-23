@@ -1,0 +1,12 @@
+- name: SerialOverLANSessionActive
+  description: >
+      A Serial-over-LAN session is open, starting or ending, and owns the
+      console. End it and retry.
+- name: SerialOverLANEnabled
+  description: >
+      Serial-over-LAN is enabled and holds the BMC console, so the BMC login
+      can't run on the port. Disable Serial-over-LAN and retry.
+- name: CPUNotRunning
+  description: >
+      The CPU is not running (off, power lost, or a leak). Retry when the CPU is
+      running.

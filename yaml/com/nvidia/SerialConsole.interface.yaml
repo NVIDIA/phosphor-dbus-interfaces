@@ -1,0 +1,82 @@
+description: >
+    The front serial console port of NVIDIA switch platforms (switch trays),
+    which a mux connects to either the BMC or the tray's CPU. On switch
+    platforms it is /xyz/openbmc_project/control/serial_console, owned by the
+    com.nvidia.SerialConsole service. Other writers move the port too (CPU power
+    events, Serial-over-LAN, the CPU's operating system). Neither property sends
+    PropertiesChanged; read them with Get.
+
+paths:
+    - instance: /xyz/openbmc_project/control/serial_console
+      description: The tray's front serial console port.
+
+service_names:
+    - default: com.nvidia.SerialConsole
+      description: The service that owns the serial console port.
+
+methods:
+    - name: Set
+      description: >
+          Connects the port, changes ConnectToCPUAtPowerOn, or both, as Values
+          asks, in that order; the first failure ends the call. The port is
+          connected first, after checking that it is safe to do so, and read
+          back from the hardware (for BMC, also with the BMC login running);
+          connecting to where the port already is connects it again (for BMC it
+          restores the login). Then ConnectToCPUAtPowerOn is written and read
+          back. So a refused or failed connect leaves the setting unchanged; if
+          writing the setting fails after the port was connected, Set returns
+          InternalFailure and the port stays connected, and calling Set again
+          with the same Values is safe. One request at a time: another caller
+          gets Unavailable until this call ends. The connection is not
+          persistent: the next automatic writer moves the port.
+      parameters:
+          - name: Values
+            type: dict[string, variant[string, boolean]]
+            description: >
+                What to change: one or both of these keys (case-sensitive),
+                named after the property each one changes. "ConnectedTo"
+                (string): where to connect the port, exactly one of "BMC", the
+                BMC's console (the cable shows the BMC login when it runs), or
+                "CPU", the CPU's console. "ConnectToCPUAtPowerOn" (boolean):
+                the new value of that property. An empty dictionary, any other
+                key, a wrong type or any other ConnectedTo value is rejected
+                with InvalidArgument.
+          - name: Requester
+            type: string
+            description: >
+                The user name of who asked (for example the Redfish user), for
+                the event log entry. Empty if not known. Not used for
+                authorization.
+      errors:
+          - self.Error.SerialOverLANSessionActive
+          - self.Error.SerialOverLANEnabled
+          - self.Error.CPUNotRunning
+          - xyz.openbmc_project.Common.Error.InvalidArgument
+          - xyz.openbmc_project.Common.Error.Unavailable
+          - xyz.openbmc_project.Common.Error.InternalFailure
+
+properties:
+    - name: ConnectedTo
+      type: string
+      description: >
+          Where the port is connected now, read from the hardware on every Get.
+          Exactly one of: "BMC", the BMC's console; "CPU", the CPU's console;
+          "SerialOverLAN", a Serial-over-LAN session holds the CPU console and
+          the cable gets a read-only copy (cannot be requested); "Unknown", the
+          hardware holds a value with no defined meaning (call Set with
+          ConnectedTo "BMC" or "CPU" to set a known value).
+      flags:
+          - readonly
+      errors:
+          - xyz.openbmc_project.Common.Error.Unavailable
+
+    - name: ConnectToCPUAtPowerOn
+      type: boolean
+      description: >
+          Persistent; default true. True: on CPU power-on, and on BMC boot while
+          the CPU is on, the port is connected to the CPU. False: the port is
+          left where it is. Changed only with Set.
+      flags:
+          - readonly
+      errors:
+          - xyz.openbmc_project.Common.Error.Unavailable
