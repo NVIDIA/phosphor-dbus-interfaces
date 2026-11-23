@@ -1,5 +1,8 @@
 description: >
   The planes carried on a link that carries several, each on its own VLAN.
+  Implemented on switch port objects (xyz.openbmc_project.Inventory.Item.Port)
+  that carry more than one plane, such as the uplink aggregate or the BMC
+  management port.
 properties:
   - name: CarriedNetworks
     type: array[struct[object_path, uint16, boolean]]

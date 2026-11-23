@@ -1,5 +1,6 @@
 description: >
-  switch-manager service-level state and operations.
+  switch-manager service-level state and operations. Implemented on a single
+  object, /xyz/openbmc_project/switch_manager.
 properties:
   - name: ProfileState
     type: enum[self.ProfileStates]

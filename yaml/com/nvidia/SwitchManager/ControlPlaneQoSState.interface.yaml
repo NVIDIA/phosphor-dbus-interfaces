@@ -1,6 +1,7 @@
 description: >
   Per control plane: whether it has applied the control-plane marking, and its
-  class counters.
+  class counters. Implemented on each control-plane fabric object
+  (xyz.openbmc_project.Inventory.Item.Fabric).
 properties:
   - name: QosApplicationState
     type: enum[self.ApplicationStates]

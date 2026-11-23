@@ -1,6 +1,9 @@
 - name: ChangeInProgress
   description: >
-    Another change affecting the same planes is in progress.
+    Another change affecting the same planes is in progress. A change affects
+    a plane when it alters that plane's configuration on a switch, for example
+    a new control-plane DSCP marking set through SetMarking. Retry after the
+    other change completes.
 - name: DeviceNotInService
   description: >
     A device the change needs is not in service.

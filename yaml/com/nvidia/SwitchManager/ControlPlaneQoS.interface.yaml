@@ -1,6 +1,7 @@
 description: >
-  The NVLink control-plane DSCP marking: one customer-writable value applied to
-  all control planes.
+  The NVLink control-plane DSCP marking applied to all control planes.
+  Implemented on a single object,
+  /xyz/openbmc_project/network/control_plane_qos.
 properties:
   - name: DefaultMarking
     type: byte

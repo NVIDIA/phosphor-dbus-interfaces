@@ -1,6 +1,8 @@
 description: >
   A managed switch device: one switch ASIC with its embedded CPU, managed by
-  switch-manager through its management interface.
+  switch-manager through its management interface. Implemented on the chassis
+  object of each switch module (xyz.openbmc_project.Inventory.Item.Chassis), for
+  example /xyz/openbmc_project/inventory/system/chassis/SwitchModule_0.
 properties:
   - name: LifecycleState
     type: enum[self.LifecycleStates]
