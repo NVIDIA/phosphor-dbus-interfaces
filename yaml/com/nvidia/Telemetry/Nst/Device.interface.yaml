@@ -1,0 +1,66 @@
+description: >
+    One NST device as a producer (e.g. nsmd, pldmd) registered it with
+    libnst: the identity the device carries on the NST wire. Implemented by
+    the producer on its own D-Bus service at
+    /xyz/openbmc_project/telemetry/nst/devices/<DeviceUUIDv8>, with the
+    UUID's hyphens written as underscores; every producer uses this path, so
+    the object is found by its interface and its service names the producer.
+    Created when the first sensor or knob of the device is registered,
+    removed when the last one is withdrawn; SensorIds and Knobs follow every
+    registration and withdrawal, coalesced so that a device appearing yields
+    one change with the complete lists. Read-only; a Redfish layer finds
+    these objects by interface through the object mapper and composes the
+    NST SensorManifest and KnobManifest views (NST Telemetry Protocol
+    Specification release 1.5, sections 15.3 and 15.4) from them and the
+    static catalog installed with the image. The device serial number
+    travels on the NST wire in DeviceDetail and is not mirrored here. The
+    owning service names the producer.
+
+properties:
+    - name: SchemaId
+      type: uint32
+      description: >
+          The catalog device schema id (DeviceURN schema_id, 28-bit compact)
+          this device is an instance of.
+      flags:
+          - readonly
+    - name: DeviceUUIDv8
+      type: string
+      description: >
+          The device URN as UUID text (RFC 9562 version 8 layout of IANA id,
+          schema id and device id), exactly as readings and the wire manifest
+          carry it; the key of the Devices block in the Redfish SensorManifest.
+      flags:
+          - readonly
+    - name: DeviceId
+      type: string
+      description: >
+          The identifier of the device as its own Redfish resource shows it
+          (the Chassis UUID; the SerialNumber for a device whose Redfish
+          resource has no UUID), the join key from an NST device to its
+          Redfish resource. Sent on the wire as DeviceDetail.id and shown as
+          DeviceId in the Redfish KnobManifest. Not the device_id field of the
+          DeviceURN, which the producer's streaming module derives from its
+          own device key.
+      flags:
+          - readonly
+    - name: SensorIds
+      type: array[int32]
+      description: >
+          The NST sensor ids (DeviceURN-scoped, as on the wire) this device
+          streams now. The name, type and period of each id come from the
+          catalog of the device's SchemaId.
+      flags:
+          - readonly
+    - name: Knobs
+      type: array[struct[string,uint32]]
+      description: >
+          The actuation knobs announced for this device, one struct per knob
+          with two members: the knob type, spelled as the KnobType
+          enumeration of the specification spells it (e.g. "GPUPower"), and
+          the locator index (4294967295 when the knob locator omits the
+          index, specification 14.6.1). The catalog knob name is not
+          carried: the catalog installed with the image maps a knob type of
+          a schema to its name.
+      flags:
+          - readonly
