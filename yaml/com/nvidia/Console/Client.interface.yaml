@@ -1,0 +1,18 @@
+description: >
+    The default settings of the console clients, as set in the optional
+    client.conf file of the console. A client that is started with its own
+    escape sequence option (-e) or its own configuration file option (-c)
+    overrides them for that session only.
+
+properties:
+    - name: EscapeSequence
+      type: array[byte]
+      flags:
+          - readonly
+      description: >
+          The default key sequence that makes a client exit. It is read from
+          client.conf each time the property is read. An empty array means the
+          built-in sequence: newline, tilde, dot.
+
+paths:
+    - namespace: /xyz/openbmc_project/console
