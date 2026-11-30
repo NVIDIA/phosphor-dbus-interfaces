@@ -1,0 +1,35 @@
+description: >
+    The stel-manager service hosts this interface on the STEL recorder.
+    The System Dump manager launches stel-dump-tool to open a snapshot of
+    retained records and write an archive. The dump manager publishes the
+    completed archive for download.
+
+methods:
+    - name: OpenSnapshot
+      description: >
+          Open a stable view of the retained records at a fixed cutoff so
+          the caller can read them while the recorder accepts new records.
+          The recorder allows one open snapshot at a time and restricts access
+          to privileged callers. Keep a dedicated bus connection open while
+          reading the snapshot. Disconnecting or restarting the recorder
+          releases the snapshot. Request a new export after a recorder
+          restart if the archive was still being collected.
+
+          Retained records persist across HMC reboots.
+      parameters:
+          - name: DumpId
+            type: uint32
+            description: >
+                The System Dump ID assigned by the dump manager.
+      returns:
+          - name: SnapshotFd
+            type: unixfd
+            description: >
+                A read-only directory descriptor for the snapshot. Open
+                manifest.json and the pinned record segments relative to this
+                descriptor. The manifest describes the cutoff and record
+                count. The collector enforces the archive size limit.
+      errors:
+          - xyz.openbmc_project.Common.Error.InvalidArgument
+          - xyz.openbmc_project.Common.Error.Unavailable
+          - com.nvidia.STEL.Error.QuotaExceeded

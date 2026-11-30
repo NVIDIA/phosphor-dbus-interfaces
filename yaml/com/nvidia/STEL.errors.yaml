@@ -1,0 +1,2 @@
+- name: QuotaExceeded
+  description: The requested operation exceeds a configured STEL storage limit.

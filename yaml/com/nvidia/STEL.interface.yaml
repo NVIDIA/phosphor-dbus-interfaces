@@ -1,0 +1,97 @@
+description: >
+    Store Single Timeline Event Logger (STEL) records for later diagnosis.
+    The stel-manager service hosts the recorder at
+    /xyz/openbmc_project/stel/collector. Producers submit received records
+    through AppendRecord. The recorder writes accepted records asynchronously.
+
+    To export retained records, request a STEL System Dump through Redfish.
+    The dump tool opens a snapshot from the recorder and packages its records
+    for download.
+
+methods:
+    - name: AppendRecord
+      description: >
+          Accept the original event bytes and receipt metadata for storage.
+          A successful empty reply confirms admission to the recorder's
+          bounded queue. The recorder assigns StorageId when it writes the
+          record and includes it in the export. Later unconfirmed writes
+          are logged and counted in UnconfirmedWrites.
+
+          Treat a timeout or lost reply as unknown acceptance. Avoid automatic
+          retries, since another call can store a duplicate record. Unavailable
+          covers a full queue or an unavailable storage worker.
+      parameters:
+          - name: Source
+            type: object_path
+            description: >
+                The HMC inventory object path of the GPU that produced the
+                event, for example
+                /xyz/openbmc_project/inventory/system/chassis/HGX_GPU_0.
+                Supply a non-root path of at most 1024 bytes.
+          - name: WireData
+            type: array[byte]
+            description: >
+                The original event bytes, 1 through 266 bytes inclusive. The
+                producer validates its transport and provides the offset of the
+                native payload. The recorder retains the supplied bytes
+                unchanged.
+          - name: Metadata
+            type: dict[string, variant[string,uint64]]
+            description: >
+                Receipt metadata version 1. Supply at most 31 key-value pairs.
+                Keys have 1 through 64 UTF-8 bytes. Each value is a uint64 or
+                a nonempty UTF-8 string of up to 1024 bytes. The 8192-byte
+                content limit counts key lengths, string value lengths, eight
+                bytes per uint64, and the source path with its stored key.
+                The recorder preserves additional producer keys and values
+                within these limits. It rejects missing or mistyped required
+                keys and these reserved keys: GPU_INVENTORY_PATH, StorageId,
+                HMC_BOOT_ID, HMC_STORAGE_REALTIME_US, HeaderHex, NativeFile,
+                NativeCRC32, and Offset.
+
+                STEL_NATIVE_OFFSET is the number of bytes preceding the native
+                payload in WireData. STEL_NATIVE_LENGTH is the number of bytes
+                from that offset to the end of WireData. Use offset zero when
+                the payload starts at the first byte. An empty payload is
+                allowed when the offset equals the size of WireData.
+
+                Required uint64 keys are STEL_METADATA_VERSION (1),
+                STEL_NATIVE_OFFSET, STEL_NATIVE_LENGTH, STEL_RECORD_VERSION,
+                STEL_LOG_TYPE, STEL_RECORD_COUNT, STEL_SEQUENCE, STEL_FLAGS,
+                STEL_FIRMWARE_LOST (0 or 1), HMC_RECEIPT_REALTIME_MS,
+                HMC_RECEIPT_MONOTONIC_US, HMC_RECEIVER_START_MONOTONIC_US and
+                HMC_SUBMISSION_UNCONFIRMED_TOTAL. Receipt realtime is Unix
+                epoch milliseconds; monotonic values are HMC steady-clock
+                microseconds. These are HMC receipt times. Unconfirmed
+                submissions count producer requests without a confirmed reply.
+                Their count does not establish how many records were lost.
+
+                Optional producer identifiers can help correlate the physical
+                device and its endpoint. The recorder stores Source as
+                GPU_INVENTORY_PATH in the archive and supplies the HMC boot
+                identity and storage identity.
+      errors:
+          - xyz.openbmc_project.Common.Error.InvalidArgument
+          - xyz.openbmc_project.Common.Error.Unavailable
+
+properties:
+    - name: UnconfirmedWrites
+      type: uint64
+      flags:
+          - readonly
+          - emits_change
+      description: >
+          Number of accepted records whose local write the recorder could
+          not confirm, including worker errors, timeouts or loss. This
+          service-wide counter starts at zero on each recorder start.
+          A write may have completed before its result was lost. Pending
+          records lost with the recorder process are outside this count.
+
+service_names:
+    - default: com.nvidia.STEL.Manager
+
+paths:
+    - namespace: /xyz/openbmc_project/stel
+      segments:
+          - name: Collector
+            value: collector

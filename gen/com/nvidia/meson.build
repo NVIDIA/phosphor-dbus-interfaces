@@ -51,6 +51,7 @@ subdir('Reset')
 subdir('ResetCounters')
 subdir('RoT')
 subdir('SMUtilization')
+subdir('STEL')
 subdir('Secureboot')
 subdir('SetRecoveryMode')
 subdir('Software')
@@ -718,6 +719,31 @@ generated_markdown += custom_target(
         '--directory',
         meson.current_source_dir() / '../../../yaml',
         'com/nvidia/SMUtilization',
+    ],
+    install: should_generate_markdown,
+    install_dir: [inst_markdown_dir / sdbusplus_current_path],
+    build_by_default: should_generate_markdown,
+)
+
+generated_markdown += custom_target(
+    'com/nvidia/STEL__markdown'.underscorify(),
+    input: [
+        '../../../yaml/com/nvidia/STEL.errors.yaml',
+        '../../../yaml/com/nvidia/STEL.interface.yaml',
+    ],
+    output: ['STEL.md'],
+    depend_files: sdbusplusplus_depfiles,
+    command: [
+        sdbuspp_gen_meson_prog,
+        '--command',
+        'markdown',
+        '--output',
+        meson.current_build_dir(),
+        '--tool',
+        sdbusplusplus_prog,
+        '--directory',
+        meson.current_source_dir() / '../../../yaml',
+        'com/nvidia/STEL',
     ],
     install: should_generate_markdown,
     install_dir: [inst_markdown_dir / sdbusplus_current_path],
