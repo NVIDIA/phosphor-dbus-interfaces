@@ -17,6 +17,13 @@ enumerations:
         description: >
           Erase all tokens and increment ratchet counter.
 
+properties:
+  - name: SupportedTokenTypes
+    type: array[enum[com.nvidia.DebugToken.Common.Types]]
+    description: >
+      Token types that the device supports. These are the values the device
+      accepts as TokenType in EraseToken.
+
 methods:
   - name: EraseToken
     description: >
