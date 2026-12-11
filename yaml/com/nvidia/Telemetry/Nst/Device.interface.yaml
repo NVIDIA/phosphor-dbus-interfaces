@@ -48,8 +48,23 @@ properties:
       type: array[int32]
       description: >
           The NST sensor ids (DeviceURN-scoped, as on the wire) this device
-          streams now. The name, type and period of each id come from the
-          catalog of the device's SchemaId.
+          streams now. The name and type of each id come from the catalog of
+          the device's SchemaId; its period comes from SensorPeriods, and
+          from the catalog for an id SensorPeriods does not state.
+      flags:
+          - readonly
+    - name: SensorPeriods
+      type: array[struct[int32,uint32]]
+      description: >
+          How often the producer updates each sensor it streams, one struct
+          per sensor with two members: the NST sensor id (one of SensorIds)
+          and the period in milliseconds. The producer states the period of
+          the polling loop the sensor is read in, so it follows the image
+          the producer was built for and can differ from the default period
+          the catalog carries. A nominal value: the gap between two updates
+          can be longer, not shorter. A sensor with no entry, or with period
+          0, has no stated period and the catalog default applies. Changes
+          with SensorIds, in the same PropertiesChanged signal.
       flags:
           - readonly
     - name: Knobs
