@@ -36,6 +36,7 @@ properties:
           can be passed in an Ethernet frame on the interface.
       errors:
           - xyz.openbmc_project.Common.Error.InvalidArgument
+          - xyz.openbmc_project.Common.Error.NotAllowed
     - name: DomainName
       type: array[string]
       description: >
@@ -45,14 +46,20 @@ properties:
       description: >
           Address mode of the ethernet interface. Deprecated in favor of split
           options to avoid combinatorics.
+      errors:
+          - xyz.openbmc_project.Common.Error.NotAllowed
     - name: DHCP4
       type: boolean
       description: >
           Enable or disable IPv4 DHCP.
+      errors:
+          - xyz.openbmc_project.Common.Error.NotAllowed
     - name: DHCP6
       type: boolean
       description: >
           Enable or disable IPv6 DHCP.
+      errors:
+          - xyz.openbmc_project.Common.Error.NotAllowed
     - name: Nameservers
       type: array[string]
       description: >
@@ -69,6 +76,7 @@ properties:
           assignments.
       errors:
           - xyz.openbmc_project.Common.Error.InvalidArgument
+          - xyz.openbmc_project.Common.Error.NotAllowed
     - name: NTPServers
       type: array[string]
       description: >
@@ -82,6 +90,7 @@ properties:
           NTP servers on the system during write operation.
       errors:
           - xyz.openbmc_project.Common.Error.InvalidArgument
+          - xyz.openbmc_project.Common.Error.NotAllowed
     - name: LinkLocalAutoConf
       type: enum[self.LinkLocalConf]
       description: >
@@ -91,6 +100,8 @@ properties:
       type: boolean
       description: >
           Boolean for accepting router advertisements in IPv6.
+      errors:
+          - xyz.openbmc_project.Common.Error.NotAllowed
     - name: NICEnabled
       type: boolean
       description: >
