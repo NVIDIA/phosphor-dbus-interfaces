@@ -95,6 +95,18 @@ properties:
       type: boolean
       description: >
           Boolean for to enabling or disabling the ethernet port
+    - name: L3Configurable
+      type: boolean
+      default: true
+      flags:
+          - readonly
+      description: >
+          Indicates whether layer-3 network configuration is accepted on this
+          interface. True preserves the normal EthernetInterface contract. False
+          marks an addressless lower-layer or bridge-port interface where
+          administrative enablement through NICEnabled remains valid, but L3 and
+          related settings such as static addresses, DHCP, routes, VLANs and MAC
+          configuration are rejected by the network manager.
     - name: LinkUp
       type: boolean
       flags:
