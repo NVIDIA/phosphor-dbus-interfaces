@@ -8,8 +8,6 @@ properties:
       description: >
           This property indicates when the software image update should be
           applied.
-      errors:
-          - xyz.openbmc_project.Common.Error.InvalidArgument
 enumerations:
     - name: RequestedApplyTimes
       description: >
