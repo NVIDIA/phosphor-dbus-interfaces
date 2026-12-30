@@ -1,0 +1,16 @@
+description: >
+    One logical network function in a USB gadget profile. The stable child
+    object path, not a Linux interface name or ifindex, identifies the endpoint.
+    Endpoints in separate gadget profiles are independent links. A removed
+    object or disappeared service invalidates all cached facts. This is
+    effective runtime state, not a configuration, bridge-management, link-state,
+    MAC-address, protocol-selection, or authorization interface.
+
+properties:
+    - name: InterfaceName
+      type: string
+      flags:
+          - readonly
+      description: >
+          Current kernel netdev name. Empty means no associated netdev exists;
+          consumers must remove stale ifindex associations on disappearance.

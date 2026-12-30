@@ -1,0 +1,49 @@
+description: >
+    Effective state of one statically configured USB gadget. The object path is
+    stable across UDC and host disconnects. This interface does not configure
+    networking, parse inventory broadly, manage bridges, install policy rules,
+    publish descriptor identity, or authorize credential bootstrap. Consumers
+    must invalidate cached state when the owning service disappears.
+
+properties:
+    - name: State
+      type: enum[self.States]
+      default: WaitingForInventory
+      flags:
+          - readonly
+      description: >
+          Current lifecycle boundary. Prepared and Bound do not imply host
+          enumeration, carrier, IP connectivity, bridge membership, Redfish
+          readiness, or an available HTTPS service.
+    - name: LastError
+      type: string
+      flags:
+          - readonly
+      description: >
+          Human-readable diagnostic, empty when no error is present. This value
+          must not be parsed for programmatic decisions; use State instead.
+enumerations:
+    - name: States
+      description: >
+          Lifecycle of the owned gadget, independent of network carrier and any
+          higher-level network manager state.
+      values:
+          - name: WaitingForInventory
+            description: >
+                Required declared identity is unavailable. Profiles that declare
+                inventory MAC sources wait here until those exact
+                sources are available. Profiles that explicitly declare a random
+                MAC source do not wait for MAC inventory.
+          - name: Prepared
+            description: >
+                Required identity and composition have been applied before
+                binding. This is not evidence of bridge readiness, private
+                address assignment, or host OS configuration.
+          - name: Bound
+            description: >
+                The owned gadget is bound to its UDC. Host configuration,
+                carrier and reachability are not tracked by this interface.
+          - name: Error
+            description: >
+                Preparation or reconciliation failed; consult LastError. This
+                state alone does not prove a previously bound gadget is absent.

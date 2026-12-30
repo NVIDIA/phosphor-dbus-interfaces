@@ -41,6 +41,7 @@ subdir('Software')
 subdir('State')
 subdir('Telemetry')
 subdir('Time')
+subdir('USB')
 subdir('User')
 subdir('VirtualMedia')
 
